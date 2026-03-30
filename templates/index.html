@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SupportDesk — Ticket Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- ── Sidebar ──────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">SupportDesk</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-view="dashboard">
+        <span class="nav-icon">▦</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-view="tickets">
+        <span class="nav-icon">◎</span> All Tickets
+      </a>
+      <a href="#" class="nav-item" data-view="new">
+        <span class="nav-icon">⊕</span> New Ticket
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="agent-card">
+        <div class="agent-avatar">SA</div>
+        <div class="agent-info">
+          <span class="agent-name">Support Agent</span>
+          <span class="agent-status"><span class="status-dot"></span>Online</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ─────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <span class="page-subtitle" id="pageSubtitle">Overview of all support activity</span>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="searchInput" placeholder="Search tickets…" autocomplete="off" />
+          <kbd>⌘K</kbd>
+        </div>
+        <button class="btn-new-ticket" id="openFormBtn">+ New Ticket</button>
+      </div>
+    </header>
+
+    <!-- ── Stats Row ──────────────────────────────────────── -->
+    <section class="stats-row" id="statsRow">
+      <div class="stat-card" data-filter="">
+        <div class="stat-label">Total Tickets</div>
+        <div class="stat-value" id="statTotal">—</div>
+        <div class="stat-trend">All time</div>
+      </div>
+      <div class="stat-card pending" data-filter="Pending">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" id="statPending">—</div>
+        <div class="stat-trend">Awaiting action</div>
+      </div>
+      <div class="stat-card in-progress" data-filter="In Progress">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value" id="statInProgress">—</div>
+        <div class="stat-trend">Being handled</div>
+      </div>
+      <div class="stat-card resolved" data-filter="Resolved">
+        <div class="stat-label">Resolved</div>
+        <div class="stat-value" id="statResolved">—</div>
+        <div class="stat-trend">Completed</div>
+      </div>
+    </section>
+
+    <!-- ── Filter Bar ─────────────────────────────────────── -->
+    <section class="filter-bar">
+      <div class="filter-group">
+        <label>Priority</label>
+        <div class="filter-pills" id="priorityFilter">
+          <button class="pill active" data-priority="">All</button>
+          <button class="pill high"   data-priority="High">High</button>
+          <button class="pill medium" data-priority="Medium">Medium</button>
+          <button class="pill low"    data-priority="Low">Low</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <div class="filter-pills" id="statusFilter">
+          <button class="pill active" data-status="">All</button>
+          <button class="pill"        data-status="Pending">Pending</button>
+          <button class="pill"        data-status="In Progress">In Progress</button>
+          <button class="pill"        data-status="Resolved">Resolved</button>
+        </div>
+      </div>
+      <div class="filter-group right">
+        <span class="result-count" id="resultCount">Loading…</span>
+        <button class="btn-ghost" id="clearFiltersBtn">Clear filters</button>
+      </div>
+    </section>
+
+    <!-- ── Ticket Table ───────────────────────────────────── -->
+    <section class="table-section">
+      <div class="table-wrap">
+        <table class="ticket-table" id="ticketTable">
+          <thead>
+            <tr>
+              <th class="col-id">ID</th>
+              <th class="col-name">Customer</th>
+              <th class="col-issue">Issue</th>
+              <th class="col-priority">Priority</th>
+              <th class="col-status">Status</th>
+              <th class="col-time">Created</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ticketBody">
+            <tr class="loading-row">
+              <td colspan="7">
+                <div class="loader-wrap">
+                  <div class="spinner"></div>
+                  <span>Loading tickets…</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="empty-icon">◎</div>
+        <h3>No tickets found</h3>
+        <p>Try adjusting your filters or create a new ticket.</p>
+        <button class="btn-new-ticket" id="emptyCreateBtn">+ Create First Ticket</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── New Ticket Modal ──────────────────────────────────── -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="ticketModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modalTitle">New Support Ticket</h2>
+          <p class="modal-subtitle">Fill in the details to log a new issue</p>
+        </div>
+        <button class="modal-close" id="modalCloseBtn" aria-label="Close modal">✕</button>
+      </div>
+
+      <form id="ticketForm" novalidate>
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="customerName">Customer Name <span class="required">*</span></label>
+            <input type="text" id="customerName" name="name"
+                   placeholder="e.g. Priya Sharma"
+                   maxlength="100" required />
+            <span class="field-error" id="nameError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="customerEmail">Email Address</label>
+            <input type="email" id="customerEmail" name="email"
+                   placeholder="e.g. priya@company.com" />
+          </div>
+
+          <div class="form-group">
+            <label for="priority">Priority <span class="required">*</span></label>
+            <div class="select-wrap">
+              <select id="priority" name="priority" required>
+                <option value="" disabled selected>Select priority…</option>
+                <option value="High">🔴  High — Critical / Urgent</option>
+                <option value="Medium">🟡  Medium — Affects workflow</option>
+                <option value="Low">🟢  Low — Minor / cosmetic</option>
+              </select>
+            </div>
+            <span class="field-error" id="priorityError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category</label>
+            <div class="select-wrap">
+              <select id="category" name="category">
+                <option value="General">General</option>
+                <option value="Billing">Billing</option>
+                <option value="Technical">Technical</option>
+                <option value="Account">Account</option>
+                <option value="Feature Request">Feature Request</option>
+                <option value="Bug Report">Bug Report</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="issueDesc">Issue Description <span class="required">*</span></label>
+            <textarea id="issueDesc" name="issue"
+                      placeholder="Describe the issue in detail…"
+                      rows="4" maxlength="1000" required></textarea>
+            <div class="char-count"><span id="charCount">0</span> / 1000</div>
+            <span class="field-error" id="issueError"></span>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" id="cancelFormBtn">Cancel</button>
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <span class="btn-text">Create Ticket</span>
+            <span class="btn-loader" style="display:none;">Creating…</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Status Update Modal ───────────────────────────────── -->
+  <div class="modal-overlay" id="statusModalOverlay">
+    <div class="modal small-modal" id="statusModal">
+      <div class="modal-header">
+        <h2 class="modal-title">Update Ticket Status</h2>
+        <button class="modal-close" id="statusModalClose">✕</button>
+      </div>
+      <div class="status-modal-body">
+        <p class="status-modal-info">Ticket <strong id="statusTicketId"></strong></p>
+        <p class="status-modal-name" id="statusTicketName"></p>
+        <div class="status-options" id="statusOptions">
+          <button class="status-opt" data-status="Pending">
+            <span class="status-opt-dot pending"></span> Pending
+          </button>
+          <button class="status-opt" data-status="In Progress">
+            <span class="status-opt-dot in-progress"></span> In Progress
+          </button>
+          <button class="status-opt" data-status="Resolved">
+            <span class="status-opt-dot resolved"></span> Resolved
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast Notification ────────────────────────────────── -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

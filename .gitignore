@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# Database (don't commit the actual DB, only schema)
+database/tickets.db
+
+# IDE & OS
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Flask
+instance/
+.flask_env
+
+# Environment variables
+.env
+.env.local
+
+# Logs
+*.log
